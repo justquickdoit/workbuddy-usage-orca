@@ -1,0 +1,145 @@
+{
+  "manifestVersion": 2,
+  "id": "workbuddy-usage",
+  "name": "WorkBuddy Usage",
+  "version": "0.2.0",
+  "description": "在 Orca 中查看 WorkBuddy 积分余额、额度构成、Token 消耗与每日福利状态：本机优先、凭据安全。",
+  "author": {
+    "name": "yxdamo"
+  },
+  "repository": "https://github.com/justquickdoit/workbuddy-usage-orca",
+  "license": "MIT",
+  "screenshots": [
+    {
+      "path": "assets/screenshots/panel-loaded-dark.png",
+      "alt": "深色主题下的 WorkBuddy 用量面板：积分余额、剩余比例进度条、额度构成、今日消耗与 Token 统计",
+      "caption": "用量总览：积分余额、额度构成、今日消耗与 Token 统计（演示数据）",
+      "theme": "dark"
+    },
+    {
+      "path": "assets/screenshots/panel-rich-dark.png",
+      "alt": "深色主题下的 WorkBuddy 用量面板：多个额度包与到期时间，以及今日消耗和统计 Token 卡片",
+      "caption": "多额度包与较长名称的展示效果（演示数据）",
+      "theme": "dark"
+    },
+    {
+      "path": "assets/screenshots/panel-degraded-light.png",
+      "alt": "浅色主题下的 WorkBuddy 用量面板：顶部显示部分数据源异常提示，积分余额显示 N/A 并保留上一次有效数据",
+      "caption": "数据源异常时保留上一次有效数据，不把缺失余额误报为 0（演示数据）",
+      "theme": "light"
+    },
+    {
+      "path": "assets/screenshots/panel-empty-light.png",
+      "alt": "浅色主题下的 WorkBuddy 用量面板：无数据状态，余额显示 N/A，今日消耗与 Token 统计为 0",
+      "caption": "无数据时的空状态展示（演示数据）",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.300"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    { "kind": "storage:own" },
+    { "kind": "settings:own" },
+    { "kind": "secrets:own" },
+    { "kind": "notifications:show" }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "workbuddy-usage",
+        "title": "WorkBuddy 用量",
+        "icon": {
+          "path": "M4 3.5 L8.6 6.4 C9.7 5.8 10.8 5.5 12 5.5 C13.2 5.5 14.3 5.8 15.4 6.4 L20 3.5 L19.3 9.6 C20.4 11.1 21 12.8 21 14.6 C21 18.4 17 21.5 12 21.5 C7 21.5 3 18.4 3 14.6 C3 12.8 3.6 11.1 4.7 9.6 Z M8.5 17.5 V14.5 M12 17.5 V11 M15.5 17.5 V13.5",
+          "viewBox": "0 0 24 24",
+          "mode": "stroke"
+        },
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "workbuddy-usage-status",
+        "text": "WB 加载中…",
+        "icon": "bar-chart-3",
+        "tone": "neutral",
+        "tooltip": "WorkBuddy 用量｜加载中…｜点击打开面板看详情",
+        "alignment": "right",
+        "command": "workbuddyUsage.statusClicked"
+      }
+    ],
+    "commands": [
+      { "id": "workbuddyUsage.statusClicked", "title": "WorkBuddy Usage: 打开用量面板" },
+      { "id": "workbuddyUsage.refresh", "title": "WorkBuddy Usage: 立即刷新" },
+      { "id": "workbuddyUsage.clearCache", "title": "WorkBuddy Usage: 清除本地缓存并全量重扫" },
+      { "id": "workbuddyUsage.clearCredentials", "title": "WorkBuddy Usage: 清除 API 凭据" },
+      { "id": "workbuddyUsage.runRewardsNow", "title": "WorkBuddy Usage: 立即签到并派猫猫旅行" },
+      { "id": "workbuddyUsage.rewardsStatus", "title": "WorkBuddy Usage: 查看每日福利状态" },
+      { "id": "workbuddyUsage.showDiagnostics", "title": "WorkBuddy Usage: 输出脱敏诊断信息到插件日志" },
+      { "id": "workbuddyUsage.toggleRightSidebar", "title": "WorkBuddy Usage: 显示/隐藏右侧用量面板", "action": "sidebar.right.toggle" }
+    ],
+    "keybindings": [
+      { "command": "workbuddyUsage.toggleRightSidebar", "key": "Mod+Alt+U", "when": "global" }
+    ],
+    "settings": [
+      {
+        "key": "workbuddyUsage.mode",
+        "title": "数据源模式",
+        "description": "local 只读本机文件；api 只查官方接口；hybrid 两者都用（Token 来自本地、余额与账单来自接口）。",
+        "type": "string",
+        "default": "hybrid",
+        "enum": ["local", "api", "hybrid"],
+        "enumLabels": ["仅本机", "仅官方接口", "混合（推荐）"]
+      },
+      { "key": "workbuddyUsage.autoRefresh", "title": "自动刷新", "description": "是否按间隔自动刷新；手动刷新始终可用。", "type": "boolean", "default": true },
+      { "key": "workbuddyUsage.refreshIntervalSeconds", "title": "自动刷新间隔（秒）", "description": "连续失败时按指数退避，最长 30 分钟。", "type": "integer", "default": 120, "minimum": 10, "maximum": 86400 },
+      {
+        "key": "workbuddyUsage.credentialSource",
+        "title": "凭据来源",
+        "description": "localSnapshot 只读本机 WorkBuddy 登录快照；secret 使用面板录入并保存在 Orca 加密存储；none 不访问凭据。",
+        "type": "string",
+        "default": "localSnapshot",
+        "enum": ["secret", "localSnapshot", "none"],
+        "enumLabels": ["Orca 加密存储", "本机登录快照（推荐）", "不使用凭据"]
+      },
+      { "key": "workbuddyUsage.homeDir", "title": "WorkBuddy 数据根目录", "description": "留空使用 ~/.workbuddy，支持 ~ 开头。", "type": "string", "default": "" },
+      { "key": "workbuddyUsage.traceDir", "title": "trace 目录", "description": "留空使用 <homeDir>/traces。", "type": "string", "default": "" },
+      { "key": "workbuddyUsage.projectsDir", "title": "会话 jsonl 目录", "description": "留空使用 <homeDir>/projects。", "type": "string", "default": "" },
+      { "key": "workbuddyUsage.authDir", "title": "登录快照目录", "description": "留空使用本机 CodeBuddyExtension 的 Public/auth 目录。", "type": "string", "default": "" },
+      { "key": "workbuddyUsage.scanProjects", "title": "扫描 projects 会话", "description": "是否扫描 projects 下的会话 jsonl（请求级 Token 与 requestId）。", "type": "boolean", "default": true },
+      { "key": "workbuddyUsage.scanCliProjects", "title": "扫描 CLI / Orca 会话", "description": "是否扫描 ~/.codebuddy/projects 下的 CodeBuddy CLI / Orca 派发会话。", "type": "boolean", "default": true },
+      { "key": "workbuddyUsage.cliProjectsDir", "title": "CLI 会话目录", "description": "留空使用 ~/.codebuddy/projects，支持 ~ 开头。", "type": "string", "default": "" },
+      { "key": "workbuddyUsage.scanVscodeLogs", "title": "扫描 VS Code 插件日志", "description": "补齐只在 VS Code 插件日志中落盘的请求级 Token（可选补充源）。", "type": "boolean", "default": true },
+      { "key": "workbuddyUsage.vscodeLogDir", "title": "VS Code 插件日志目录", "description": "留空使用本机 CodeBuddyExtension 的 Logs/VSCode 目录。", "type": "string", "default": "" },
+      { "key": "workbuddyUsage.scanDays", "title": "统计范围（天）", "description": "仅统计最近 N 天；0 表示全部历史。", "type": "integer", "default": 30, "minimum": 0, "maximum": 3650 },
+      { "key": "workbuddyUsage.statusBarEnabled", "title": "显示状态栏项", "description": "是否显示状态栏用量入口。", "type": "boolean", "default": true },
+      {
+        "key": "workbuddyUsage.statusBarFormat",
+        "title": "状态栏显示格式",
+        "description": "状态栏文本中展示哪些指标。",
+        "type": "string",
+        "default": "creditsAndTokens",
+        "enum": ["creditsAndTokens", "credits", "tokens", "percent"],
+        "enumLabels": ["积分 + Token", "仅积分", "仅 Token", "仅百分比"]
+      },
+      { "key": "workbuddyUsage.warnCreditsBelow", "title": "低积分预警阈值", "description": "积分低于该值时状态栏转为警告样式；0 表示禁用。", "type": "number", "default": 200, "minimum": 0 },
+      { "key": "workbuddyUsage.warnUsagePercent", "title": "已用额度预警百分比", "description": "已用占比达到该值时状态栏转为警告样式。", "type": "integer", "default": 80, "minimum": 1, "maximum": 100 },
+      { "key": "workbuddyUsage.maxRecentRows", "title": "最近请求最大行数", "description": "面板中最近请求表格的最大行数。", "type": "integer", "default": 30, "minimum": 1, "maximum": 200 },
+      { "key": "workbuddyUsage.requestTimeoutMs", "title": "接口超时（毫秒）", "description": "官方接口请求超时时间。", "type": "integer", "default": 10000, "minimum": 1000 },
+      { "key": "workbuddyUsage.apiRemainingPath", "title": "余额字段 JSON 路径", "description": "如 data.remainingCredits；留空则自动识别。", "type": "string", "default": "" },
+      { "key": "workbuddyUsage.apiTotalPath", "title": "总额度字段 JSON 路径", "description": "留空则自动识别。", "type": "string", "default": "" },
+      { "key": "workbuddyUsage.apiUsedPath", "title": "已用额度字段 JSON 路径", "description": "留空则由账单或总额减余额推导。", "type": "string", "default": "" },
+      { "key": "workbuddyUsage.officialUsageUrl", "title": "官方用量页地址", "description": "面板中「打开官方用量页」按钮的目标地址。", "type": "string", "default": "https://www.codebuddy.cn/profile/usage" },
+      { "key": "workbuddyUsage.autoCheckin", "title": "自动签到", "description": "每天自动签到领取积分（服务端状态为准，幂等）。", "type": "boolean", "default": true },
+      { "key": "workbuddyUsage.checkinHour", "title": "签到起始时间（小时）", "description": "本地时间；0 表示开机后立即执行。", "type": "integer", "default": 9, "minimum": 0, "maximum": 23 },
+      { "key": "workbuddyUsage.autoTravel", "title": "自动猫猫旅行", "description": "自动派遣猫猫并在到达后领取旅行积分（幂等）。", "type": "boolean", "default": true },
+      { "key": "workbuddyUsage.rewardCheckIntervalMinutes", "title": "福利巡检间隔（分钟）", "description": "失败时指数退避至多 2 小时；当日福利完成后暂停至次日。", "type": "integer", "default": 30, "minimum": 5, "maximum": 720 },
+      { "key": "workbuddyUsage.travelLocationId", "title": "旅行目的地 ID", "description": "1=咖啡馆；不同客户端版本可选地点可能不同。", "type": "integer", "default": 1, "minimum": 1 },
+      { "key": "workbuddyUsage.rewardNotifyOnClaim", "title": "领奖时弹出通知", "description": "成功领取签到或旅行积分时显示桌面通知，默认关闭。", "type": "boolean", "default": false }
+    ]
+  }
+}
