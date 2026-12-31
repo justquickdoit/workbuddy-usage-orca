@@ -2,7 +2,7 @@
 
 由 VS Code 插件 `vscode-workbuddy-usage` 移植而来，在 Orca 中展示 WorkBuddy 的积分余额、额度构成、Token 消耗、近 14 天趋势与每日福利状态。核心原则不变：**本机数据优先、凭据安全、失败降级不误报**。
 
-本仓库根目录即插件目录，清单为 `orca-plugin.json`（当前版本 `0.2.1`），无需构建步骤（Orca 直接转译 `.ts`/`.tsx`）。仓库地址：https://github.com/justquickdoit/workbuddy-usage-orca 。
+本仓库根目录即插件目录，清单为 `orca-plugin.json`（当前版本 `0.2.2`），无需构建步骤（Orca 直接转译 `.ts`/`.tsx`）。仓库地址：https://github.com/justquickdoit/workbuddy-usage-orca 。
 
 ## 截图
 
@@ -30,7 +30,7 @@
   外轮廓保留 WorkBuddy 猫脸与双耳的辨识特征（参考原插件猫脸与官方绿色猫耳 logo），内部三条递增柱状条表达「用量 / 统计」；多段轮廓合并为单条 `d`，24×24 视图盒、2 单位圆角描边，颜色随 Orca 主题变化，与 OpenCode Go 插件的「切换/互换」图标及旧内置 `gauge` 明显区分。
 - **状态栏图标**（`contributes.statusBarItems[0].icon` 仅支持内置图标名枚举，不能用自定义 SVG）：选用 `bar-chart-3`，与用量/统计语义一致且不同于 OpenCode Go 的切换类图标（如 `refresh`）。
 - 面板加载占位 `EmptyState` 同步使用内置 `bar-chart-3`，与状态栏图标一致。
-- **插件详情页图标与封面**：`icon: "assets/icon.png"`（`512×512` PNG，紫色猫耳 + 白色猫脸 + 三条绿色用量柱状条，呼应面板内联 SVG 与原 VS Code 插件猫脸）；`cover: { path: "assets/cover.png", alt: ... }`（`1600×1000` PNG，深色品牌背景 + 标题/卖点 + `panel-loaded-dark.png` 真实面板预览，截图为演示数据）。
+- **插件详情页图标与封面**：`icon: "assets/icon.png"`（`128×128` PNG，与 VS Code 版 `resources/icon.png` 同一张品牌图：紫色猫脸 + 放大镜）；`cover: { path: "assets/cover.png", alt: ... }`（`1600×1000` PNG，深色品牌背景 + 左上角同款品牌图标 + 标题/卖点 + `panel-loaded-dark.png` 真实面板预览，截图为演示数据）。
 
 ## 界面布局
 
